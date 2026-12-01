@@ -1,0 +1,5 @@
+# Real HAR files can contain passwords and tokens. Never commit them.
+*.har
+.DS_Store
+Thumbs.db
+node_modules/
