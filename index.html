@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HAR Triage - find what broke in a browser session</title>
+  <meta name="description" content="Drop in a HAR file from Chrome DevTools and get a ranked list of what broke, why, and a ticket-ready escalation summary. Runs 100% in your browser.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%2210%22 fill=%22%235ab0ff%22/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 12h4l3-8 4 16 3-8h4"/></svg>
+      <div>
+        <h1>HAR Triage</h1>
+        <p class="tagline">Find what broke in a browser session, and hand engineering exactly what they need.</p>
+      </div>
+    </div>
+    <div class="privacy-pill" title="The file is parsed with JavaScript in this tab. No uploads, no server, no analytics.">
+      <span class="dot"></span> 100% local. Nothing leaves your browser.
+    </div>
+  </header>
+
+  <main>
+    <section id="drop" class="dropzone" tabindex="0">
+      <input type="file" id="file" accept=".har,.json,application/json" hidden>
+      <div class="drop-inner">
+        <svg width="44" height="44" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 0-4 4m4-4 4 4M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+        <p class="drop-title">Drop a .har file here</p>
+        <p class="muted">or</p>
+        <div class="drop-actions">
+          <button class="btn primary" id="pick">Choose file</button>
+          <button class="btn" id="sample">Load sample</button>
+        </div>
+        <details class="howto">
+          <summary>How do I get a HAR file?</summary>
+          <ol>
+            <li>In Chrome, press <kbd>F12</kbd> (or <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>I</kbd>) and open the <b>Network</b> tab.</li>
+            <li>Tick <b>Preserve log</b>, then reproduce the problem.</li>
+            <li>Click the download arrow (<b>Export HAR</b>) and save the file.</li>
+          </ol>
+          <p class="muted">HAR files can contain passwords, cookies and tokens. Use <b>Download redacted HAR</b> here before sending one to anyone.</p>
+        </details>
+      </div>
+    </section>
+
+    <div id="error" class="error" hidden></div>
+
+    <section id="results" hidden>
+      <div class="file-row">
+        <div>
+          <div class="file-name" id="fileName"></div>
+          <div class="muted small" id="fileMeta"></div>
+        </div>
+        <div class="actions">
+          <button class="btn primary" id="copySummary">Copy escalation summary</button>
+          <button class="btn" id="downloadRedacted">Download redacted HAR</button>
+          <button class="btn ghost" id="reset">Open another</button>
+        </div>
+      </div>
+
+      <div class="cards" id="cards"></div>
+
+      <div class="grid">
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Findings</h2>
+            <span class="muted small" id="findingCount"></span>
+          </div>
+          <ol class="findings" id="findings"></ol>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Requests</h2>
+            <div class="filters" id="filters" role="tablist">
+              <button data-f="all" class="chip active">All</button>
+              <button data-f="failed" class="chip">Failed</button>
+              <button data-f="api" class="chip">API calls</button>
+              <button data-f="slow" class="chip">Slow</button>
+              <button data-f="flagged" class="chip">Flagged</button>
+            </div>
+          </div>
+          <input id="search" class="search" type="search" placeholder="Filter by URL, status, method or request ID...">
+          <div class="table-wrap">
+            <table class="reqs">
+              <thead><tr><th>#</th><th>Method</th><th>Status</th><th>URL</th><th>Type</th><th class="r">Size</th><th class="r">Time</th><th>Timeline</th></tr></thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <aside id="drawer" class="drawer" aria-hidden="true">
+    <div class="drawer-head">
+      <div id="drawerTitle" class="drawer-title"></div>
+      <div class="drawer-actions">
+        <label class="toggle"><input type="checkbox" id="mask" checked> Mask secrets</label>
+        <button class="btn small" id="copyCurl">Copy as cURL</button>
+        <button class="btn ghost small" id="closeDrawer" aria-label="Close">&times;</button>
+      </div>
+    </div>
+    <div id="drawerBody" class="drawer-body"></div>
+  </aside>
+  <div id="scrim" class="scrim" hidden></div>
+  <div id="toast" class="toast" hidden></div>
+
+  <footer class="foot muted small">
+    Built by Casey Claussen as a support-engineering tool. Open source: inspect the code, it never sends your data anywhere.
+  </footer>
+
+  <script src="analyzer.js"></script>
+  <script src="sample-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
